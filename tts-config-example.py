@@ -18,14 +18,16 @@ voices = engine.getProperty('voices')       # getting details of current voice
 #engine.setProperty('voice', voices[0].id)  # changing index, changes voices. o for male
 engine.setProperty('voice', voices[1].id)   # changing index, changes voices. 1 for female
 
-engine.say("Hello World!"
+message = ("Hello World!"
            "I'm going to be the voice of the future therapy robot helping dutch police officers with exposure therapy homework. " # Space after the `.` is needed for the voice not to say 'dot'
            "I am ready to make the world a better place together with team CALMSTEP!")
+
+engine.say(message)
 engine.say('My current speaking rate is ' + str(rate))
 engine.runAndWait()
 engine.stop()
 
 # Saving Voice to a file
 # On Linux, make sure that 'espeak-ng' is installed
-engine.save_to_file('Hello World', 'recordings/female-voice-hello-world.mp3')
+engine.save_to_file(message, 'recordings/female-voice-hello-world.mp3')
 engine.runAndWait()
