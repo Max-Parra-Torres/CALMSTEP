@@ -6,7 +6,7 @@ engine = pyttsx3.init() # object creation
 # RATE
 rate = engine.getProperty('rate')   # getting details of current speaking rate
 print (rate)                        # printing current voice rate
-engine.setProperty('rate', 125)     # setting up new voice rate
+engine.setProperty('rate', 175)     # setting up new voice rate
 
 # VOLUME
 volume = engine.getProperty('volume')   # getting to know current volume level (min=0 and max=1)
@@ -18,12 +18,14 @@ voices = engine.getProperty('voices')       # getting details of current voice
 #engine.setProperty('voice', voices[0].id)  # changing index, changes voices. o for male
 engine.setProperty('voice', voices[1].id)   # changing index, changes voices. 1 for female
 
-engine.say("Hello World!")
+engine.say("Hello World!"
+           "I'm going to be the voice of the future therapy robot helping dutch police officers with exposure therapy homework. " # Space after the `.` is needed for the voice not to say 'dot'
+           "I am ready to make the world a better place together with team CALMSTEP!")
 engine.say('My current speaking rate is ' + str(rate))
 engine.runAndWait()
 engine.stop()
 
 # Saving Voice to a file
 # On Linux, make sure that 'espeak-ng' is installed
-engine.save_to_file('Hello World', 'test.mp3')
+engine.save_to_file('Hello World', 'recordings/female-voice-hello-world.mp3')
 engine.runAndWait()
