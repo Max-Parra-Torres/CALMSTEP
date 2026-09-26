@@ -5,14 +5,18 @@ import wave
 model_voice = "piper-voices/nl_NL-pim-medium.onnx"
 voice = PiperVoice.load(model_voice)
 
-chunks = list(voice.synthesize("Hallo, dit is een test."))
+message = ("Hallo Wereld! "
+          "Ik ben de stem van de toekomstige therapie robot die nederlandse politieagenten moet helpen met het maken van blootstellingstherapie huiswerk. " # Space after the `.` is needed for the voice not to say 'dot'
+          "Ik ben er klaar voor om de wereld een betere plek te maken samen met team calmstep! ")
+
+chunks = list(voice.synthesize(message))
 
 # Inspect what the chunk actually reports
 print("sample_rate:", chunks[0].sample_rate)
 print("sample_width:", chunks[0].sample_width)
 print("sample_channels:", chunks[0].sample_channels)
 
-for chunk in voice.synthesize("Hallo, dit is een test."):
+for chunk in voice.synthesize(message):
     print(chunk.phonemes)
     break
 
