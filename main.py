@@ -46,10 +46,17 @@ def generate_response(question: str) -> str:
         import datetime
         now = datetime.datetime.now().strftime("%H:%M")
         return f"Het is nu {now}."
-    if "naam" in q:
-        return "Ik ben je lokale spraakassistent."
-    if "dank" in q:
+    if "wie ben" in q or "stel jezelf" in q:
+        return ("Ik ben de toekomstige therapie robot die nederlandse politieagenten moet helpen met het maken van blootstellingstherapie huiswerk. "
+                "Ik ben er klaar voor om de wereld een betere plek te maken samen met team calmstep! ")
+    if "dank" in q or "bedankt" in q:
         return "Graag gedaan!"
+    if "hoeveel" and "opdrachten" in q:
+        return "Je hebt momenteel 3 opdrachten openstaan."
+    if "pauze" in q:
+        return ("Dat begrijp ik helemaal! "
+                "Neem gerust een pauze en vergeet niet je ademhalingsoefeningen te doen. "
+                "Over 5 minuten gaan we weer door. ")
 
     return f"Je zei: {question}. Daar heb ik nog geen antwoord op."
 
