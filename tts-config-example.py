@@ -19,7 +19,7 @@ for voice in voices:
 # RATE
 rate = engine.getProperty('rate')   # getting details of current speaking rate
 print (rate)                        # printing current voice rate
-engine.setProperty('rate', 175)     # setting up new voice rate
+engine.setProperty('rate', 200)     # setting up new voice rate
 
 # VOLUME
 volume = engine.getProperty('volume')   # getting to know current volume level (min=0 and max=1)
@@ -28,8 +28,7 @@ engine.setProperty('volume',1.0)        # setting up volume level  between 0 and
 
 # VOICE
 voices = engine.getProperty('voices')       # getting details of current voice
-#engine.setProperty('voice', voices[0].id)  # changing index, changes voices. o for male
-engine.setProperty('voice', voices[2].id)   # changing index, changes voices. 1 for female
+engine.setProperty('voice', voices[2].id)
 
 message_nl = ("Hallo Wereld!"
               "Ik ben de stem van de toekomstige therapie robot die nederlandse politieagenten moet helpen met het maken van blootstellingstherapie huiswerk. " # Space after the `.` is needed for the voice not to say 'dot'
