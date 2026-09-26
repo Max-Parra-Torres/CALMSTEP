@@ -3,3 +3,4 @@ speechrecognition
 pyaudio~=0.2.14
 piper-tts~=1.8.0
 piper
+faster-whisper
