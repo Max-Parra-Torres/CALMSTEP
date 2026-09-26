@@ -3,6 +3,19 @@ import pyttsx3
 
 engine = pyttsx3.init() # object creation
 
+# Language
+
+# Find available voices and their languages
+print("Available voices:")
+voices = engine.getProperty('voices')
+for voice in voices:
+    print(f"Voice: {voice.name}")
+
+# Set voice to Dutch (if available)
+voices = engine.getProperty('voices')
+for voice in voices:
+    print(voice.id, voice.name, voice.languages)
+
 # RATE
 rate = engine.getProperty('rate')   # getting details of current speaking rate
 print (rate)                        # printing current voice rate
@@ -16,18 +29,22 @@ engine.setProperty('volume',1.0)        # setting up volume level  between 0 and
 # VOICE
 voices = engine.getProperty('voices')       # getting details of current voice
 #engine.setProperty('voice', voices[0].id)  # changing index, changes voices. o for male
-engine.setProperty('voice', voices[1].id)   # changing index, changes voices. 1 for female
+engine.setProperty('voice', voices[2].id)   # changing index, changes voices. 1 for female
 
-message = ("Hello World!"
-           "I'm going to be the voice of the future therapy robot helping dutch police officers with exposure therapy homework. " # Space after the `.` is needed for the voice not to say 'dot'
-           "I am ready to make the world a better place together with team CALMSTEP!")
+message_nl = ("Hallo Wereld!"
+              "Ik ben de stem van de toekomstige therapie robot die nederlandse politieagenten moet helpen met het maken van blootstellingstherapie huiswerk. " # Space after the `.` is needed for the voice not to say 'dot'
+              "Ik ben er klaar voor om de wereld een betere plek te maken samen met team calmstep!")
 
-engine.say(message)
+message_en = ("Hello World!"
+              "I'm going to be the voice of the future therapy robot helping dutch police officers with exposure therapy homework. " # Space after the `.` is needed for the voice not to say 'dot'
+              "I am ready to make the world a better place together with team CALMSTEP!")
+
+engine.say(message_nl)
 engine.say('My current speaking rate is ' + str(rate))
-engine.runAndWait()
-engine.stop()
 
 # Saving Voice to a file
 # On Linux, make sure that 'espeak-ng' is installed
-engine.save_to_file(message, 'recordings/female-voice-hello-world.mp3')
+engine.save_to_file(message_nl, 'recordings/mannelijke-stem-hallo-wereld.mp3')
+
 engine.runAndWait()
+engine.stop()
