@@ -1,5 +1,6 @@
 import os
 import tempfile
+import audioop
 import speech_recognition as sr
 from faster_whisper import WhisperModel
 
@@ -16,17 +17,42 @@ model = WhisperModel(MODEL_SIZE, device=DEVICE, compute_type=COMPUTE_TYPE)
 print("Model loaded.")
 
 
+def is_silent(audio: sr.AudioData, threshold: int = 150) -> bool:
+    """
+    Quick energy check to skip transcription entirely on near-silent audio.
+    Raise the threshold if you still get hallucinations on quiet room noise;
+    lower it if quiet speech is being skipped.
+    """
+    rms = audioop.rms(audio.get_raw_data(), audio.sample_width)
+    return rms < threshold
+
+
 def transcribe_audio(audio: sr.AudioData) -> str | None:
     """
-    Write AudioData to a temp WAV file and transcribe it with faster-whisper.
+    Write AudioData to a temp WAV file and transcribe it with faster-whisper,
+    filtering out silence and low-confidence hallucinated segments.
     """
+    if is_silent(audio):
+        return None
+
     with tempfile.NamedTemporaryFile(suffix=".wav", delete=False) as tmp_wav:
         tmp_wav.write(audio.get_wav_data())
         tmp_path = tmp_wav.name
 
     try:
-        segments, info = model.transcribe(tmp_path, language="nl")
-        text = "".join(segment.text for segment in segments).strip()
+        segments, info = model.transcribe(
+            tmp_path,
+            language="nl",
+            vad_filter=True,
+            vad_parameters=dict(min_silence_duration_ms=500),
+            condition_on_previous_text=False,
+        )
+
+        good_segments = [
+            seg for seg in segments
+            if seg.no_speech_prob < 0.6 and seg.avg_logprob > -1.0
+        ]
+        text = "".join(seg.text for seg in good_segments).strip()
         return text if text else None
     finally:
         os.remove(tmp_path)
@@ -66,24 +92,7 @@ def recognize_dutch_speech(timeout=60, phrase_time_limit=20):
         return None
 
 
-def recognize_dutch_from_file(file_path):
-    """
-    Transcribe Dutch speech from an audio file, offline.
-    """
-    segments, info = model.transcribe(file_path, language="nl")
-    text = "".join(segment.text for segment in segments).strip()
-    if text:
-        print(f"Recognized text: {text}")
-        return text
-    else:
-        print("Could not understand audio.")
-        return None
-
-
 if __name__ == "__main__":
     # Example 1: Live microphone input
     while True:
         recognize_dutch_speech()
-
-    # Example 2: From an audio file
-    # recognize_dutch_from_file("dutch_audio.wav")
