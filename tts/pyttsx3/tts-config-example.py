@@ -1,6 +1,9 @@
 import pyttsx3
 
 
+# Full documentation can be found here:
+# https://pyttsx3.readthedocs.io/
+
 engine = pyttsx3.init() # object creation
 
 # Language
@@ -8,13 +11,10 @@ engine = pyttsx3.init() # object creation
 # Find available voices and their languages
 print("Available voices:")
 voices = engine.getProperty('voices')
+counter = 0
 for voice in voices:
-    print(f"Voice: {voice.name}")
-
-# Set voice to Dutch (if available)
-voices = engine.getProperty('voices')
-for voice in voices:
-    print(voice.id, voice.name, voice.languages)
+    print(f"Voice {counter}: {voice.name} {voice.languages}")
+    counter += 1
 
 # RATE
 rate = engine.getProperty('rate')   # getting details of current speaking rate
@@ -28,7 +28,7 @@ engine.setProperty('volume',1.0)        # setting up volume level  between 0 and
 
 # VOICE
 voices = engine.getProperty('voices')       # getting details of current voice
-engine.setProperty('voice', voices[2].id)
+engine.setProperty('voice', voices[93].id)
 
 message_nl = ("Hallo Wereld!"
               "Ik ben de stem van de toekomstige therapie robot die nederlandse politieagenten moet helpen met het maken van blootstellingstherapie huiswerk. " # Space after the `.` is needed for the voice not to say 'dot'
@@ -39,11 +39,10 @@ message_en = ("Hello World!"
               "I am ready to make the world a better place together with team CALMSTEP!")
 
 engine.say(message_nl)
-engine.say('My current speaking rate is ' + str(rate))
 
 # Saving Voice to a file
 # On Linux, make sure that 'espeak-ng' is installed
-engine.save_to_file(message_nl, 'recordings/mannelijke-stem-hallo-wereld.mp3')
+# engine.save_to_file(message_nl, 'recordings/mannelijke-stem-hallo-wereld.mp3')
 
 engine.runAndWait()
 engine.stop()
