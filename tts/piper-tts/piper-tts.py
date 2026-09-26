@@ -1,11 +1,9 @@
 from piper import PiperVoice
 import wave
-import os
 
-voice_dir = os.path.expanduser("~/.local/share/piper-voices")
-model_path = os.path.join(voice_dir, "nl_NL-pim-medium.onnx")
 
-voice = PiperVoice.load(model_path)
+model_voice = "piper-voices/nl_NL-pim-medium.onnx"
+voice = PiperVoice.load(model_voice)
 
 chunks = list(voice.synthesize("Hallo, dit is een test."))
 
