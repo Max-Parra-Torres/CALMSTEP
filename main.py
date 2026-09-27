@@ -5,6 +5,7 @@ from pathlib import Path
 from faster_whisper import WhisperModel
 from piper import PiperVoice
 
+
 # --- Config ---
 SCRIPT_DIR = Path(__file__).resolve().parent
 PIPER_MODEL_PATH = "tts/piper-tts/piper-voices/nl_NL-pim-medium.onnx"
@@ -54,7 +55,13 @@ def generate_response(question: str) -> str:
     if "hoeveel" and "opdrachten" in q:
         return "Je hebt momenteel 3 opdrachten openstaan."
     if "pauze" in q:
-        return ("Dat begrijp ik helemaal! "
+        if "kan" in q or "kunnen" in q:
+            confirmation_text = "Ja, dat kunnen we doen! "
+        elif "mag" in q or "mogen" in q:
+            confirmation_text = "Ja, dat mag zeker! "
+        else:
+            confirmation_text = "Oké. "
+        return (f"{confirmation_text}"
                 "Neem gerust een pauze en vergeet niet je ademhalingsoefeningen te doen. "
                 "Over 5 minuten gaan we weer door. ")
     if "vervolg afspraak" in q or "volgende afspraak" in q:
