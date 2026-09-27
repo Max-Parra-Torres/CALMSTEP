@@ -11,6 +11,9 @@ SCRIPT_DIR = Path(__file__).resolve().parent
 PIPER_MODEL_PATH = "tts/piper-tts/piper-voices/nl_NL-pim-medium.onnx"
 WHISPER_MODEL_SIZE = "medium"   # tiny/base/small/medium/large-v3 — bigger = more accurate, slower
 SAMPLE_RATE = 16000            # whisper wants 16kHz mono
+
+# seconds to record for each question need to be refined for the best experience but 5 is a good start.
+# You need to wait too long for a simple hello so it does not feel quite antropomorphic enough.
 RECORD_SECONDS = 5
 
 # --- Load models once at startup ---
