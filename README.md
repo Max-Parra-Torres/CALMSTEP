@@ -15,6 +15,9 @@ The robot will also be able to track the user's progress over time and provide p
 
 # General information
 
+For summaries of what we learned you can go to the docs folder.
+This will inform you of our current knowledge level regarding social robotis and HRI.
+
 I think this goes without saying but make sure you download the requirements.txt file and install the necessary dependencies before running the project. 
 You can do this by running the following command in your terminal:
 ```shell
