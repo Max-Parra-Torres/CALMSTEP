@@ -64,3 +64,9 @@ However, getting humans to accept these robots is a complex social challenge. Pa
 - Institution           | Surprisingly professional healthcare providers are often less open to adopting robotics than patients themselves
 
 Despite rapid progress, the primary challenge remains thechnological: the current state of AI and mechanical engineering is not yet fully sufficient for the widespread deployment of completely autonomous social robots in complex and unpredictable human environments.
+
+# Isaac Asimov's three laws of robotics
+
+1. A robot may not unjure a human being or through inaction, allow a human being to come to harm
+2. A robot must obey orders given it by humans being except where such orders would conflict with the first law
+3. A robot must protect its own existence as long as such protection does not conflict with the first or second law
