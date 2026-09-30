@@ -29,7 +29,9 @@ Is a home smart speaker like amazon Alexa a social robot? while they can speak, 
 A smart speaker is primarily a stationary digital assistant built for transactional tasks. it does not possess physical mobility, lacks direct physical embodiment to manipulate the environment and operates algorithmically without dynamic emotional awareness. it is essentially a stationary vessel for cloud software.
 In contrast, a social robot is designed to be a helpful companion built for relational interactions. it uses physical movement, expressive gaze, and proactive social behaviours to establish an emotional connection with its user.
 Interestingly, research reveals that different age groups adopt these technologies in very different ways:
+
 Adults tend to anchor their initial usage in functional attributes (like setting an alarm) and only later explore the social or entertainment features.
+
 Children and older adults anchor their usage in social and entertainment capabilities first. for them enjoying the relational aspect of the device is what actually drives them to adopt its functional tools later on.
 
 # Levels of autonomy in HRI
