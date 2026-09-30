@@ -70,3 +70,21 @@ Despite rapid progress, the primary challenge remains thechnological: the curren
 1. A robot may not unjure a human being or through inaction, allow a human being to come to harm
 2. A robot must obey orders given it by humans being except where such orders would conflict with the first law
 3. A robot must protect its own existence as long as such protection does not conflict with the first or second law
+
+# Mechanical engineering
+
+- Structure and shape of robot
+- Workspace, kinematics, dexterity
+- Speed, efficiency, payload limit, materials
+- Mobolity (rolling, walking, climbing, flexible bending)
+- Biomimetics (mimicking real life design)
+
+
+
+# Electrical engineering
+
+- Power requirements and supply
+- Sensor and actuator (e.g. motor) design
+- Wireless communications
+- Board design and computer interfacing
+- Internal wiring
