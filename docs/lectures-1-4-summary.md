@@ -67,8 +67,8 @@ Despite rapid progress, the primary challenge remains thechnological: the curren
 
 # Isaac Asimov's three laws of robotics
 
-1. A robot may not unjure a human being or through inaction, allow a human being to come to harm
-2. A robot must obey orders given it by humans being except where such orders would conflict with the first law
+1. A robot may not injure a human being or through inaction, allow a human being to come to harm
+2. A robot must obey orders given to it by human beings except where such orders would conflict with the first law
 3. A robot must protect its own existence as long as such protection does not conflict with the first or second law
 
 # Mechanical engineering
