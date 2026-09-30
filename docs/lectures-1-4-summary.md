@@ -42,7 +42,7 @@ In human-robot interaction, autonomy is not all or nothing. Within a human robot
 2. Supervised autonomy | the robot handles specific tasks or sub tasks autonomously but remains under continuous human oversight
 3. Bounded autonomy | the robot operates independently on its task, requiring minimal human intervention
 4. Adaptive autonomy | The robot performs complex tasks completely independently while the human acts in a high level information management role
-5. Virtual symbiosis
+5. Virtual symbiosis | Human and robot exchange information and share control seamlessly based on shared knowledge, acting as true cooperative partners
 
 This control is heavily tied to how we perceive robots. Humans have a natural psychological tendency called `anthropomorphism` which is the inclination to attribute human characteristics, intentions or emotions to inanimate objects. Whether a robot is fully autonomous or teleoperated, we naturally tend to rationalize its actions by imagining it has its own human like thoughts and feelings.
 
