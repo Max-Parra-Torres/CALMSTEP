@@ -12,10 +12,6 @@ PIPER_MODEL_PATH = "piper-tts/piper-voices/nl_NL-pim-medium.onnx"
 WHISPER_MODEL_SIZE = "medium"   # tiny/base/small/medium/large-v3 — bigger = more accurate, slower
 SAMPLE_RATE = 16000            # whisper wants 16kHz mono
 
-# seconds to record for each question need to be refined for the best experience but 5 is a good start.
-# You need to wait too long for a simple hello so it does not feel quite antropomorphic enough.
-RECORD_SECONDS = 5
-
 # --- Load models once at startup ---
 print("Loading Whisper model...")
 whisper_model = WhisperModel(WHISPER_MODEL_SIZE, device="cpu", compute_type="int8")
@@ -24,10 +20,14 @@ print("Loading Piper voice...")
 piper_voice = PiperVoice.load(str(PIPER_MODEL_PATH))
 
 
-def record_audio(duration=RECORD_SECONDS, samplerate=SAMPLE_RATE):
-    print(f"Listening for {duration} seconds...")
-    audio = sd.rec(int(duration * samplerate), samplerate=samplerate, channels=1, dtype="int16")
-    sd.wait()
+def record_audio(samplerate=SAMPLE_RATE):
+    print(f"Listening...")
+    audio = sd.rec(samplerate, samplerate=samplerate, channels=1, dtype="int16")
+
+    while True:
+        input("Druk op enter om antwoord op te sturen")
+        break
+
     return audio.flatten()
 
 
