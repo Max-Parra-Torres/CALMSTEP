@@ -73,6 +73,14 @@ def generate_response(question: str) -> str:
         return ("Je voortgang is goed! Je hebt 80% van je opdrachten voltooid. "
                 "Denk eraan om je huiswerk regelmatig te maken en je voortgang bij te houden. "
                 "Blijf zo doorgaan! ")
+    if "klaar" in q or "afgerond" in q or "einde" in q:
+        return ("Je hebt het heel goed gedaan! "
+                "Vertel in 1 zin waar je trots op bent wat je tijdens deze sessie hebt bereikt.")
+    if "trots" in q or "bereikt" in q:
+        return "Dat is inderdaad iets om heel trots op te zijn. Goed gedaan! Zullen we de sessie voor nu afsluiten?"
+    if "moeilijk" in q or "zwaar" in q or "lastig" in q:
+        return ("Het is heel normaal dat dit moeilijk of zwaar aanvoelt. "
+                "Je doet het hartstikke goed door toch door te zetten. Neem even de tijd als je dat nodig hebt.")
 
     return f"Je zei: {question}. Daar heb ik nog geen antwoord op."
 
