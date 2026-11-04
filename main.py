@@ -55,7 +55,7 @@ def generate_response(question: str) -> str:
                 "Ik ben er klaar voor om de wereld een betere plek te maken samen met team calmstep! ")
     if "dank" in q or "bedankt" in q:
         return "Graag gedaan!"
-    if "hoeveel" and "opdrachten" in q:
+    if "hoeveel" in q and "opdrachten" in q:
         return "Je hebt momenteel 3 opdrachten openstaan."
     if "pauze" in q:
         if "kan" in q or "kunnen" in q:
