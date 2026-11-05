@@ -8,7 +8,7 @@ class SessionState(Enum):
 
 class ConversationManager:
     def __init__(self):
-        self.state = SessionState.BEFORE
+        self.state = SessionState.BEFORE # Always start in BEFORE state
 
     def generate_response(self, question: str) -> str:
         q = question.lower()
@@ -16,7 +16,7 @@ class ConversationManager:
         if not q:
             return "Ik heb je niet goed verstaan."
 
-        # Algemene commando's die altijd werken
+        # General comments that always work
         if "hallo" in q or "hoi" in q:
             return "Hallo! Hoe kan ik je helpen?"
         if "hoe laat" in q:
@@ -28,7 +28,7 @@ class ConversationManager:
         if "dank" in q or "bedankt" in q:
             return "Graag gedaan!"
 
-        # Specifieke logica per fase van de sessie
+        # Specific logic per fase of the session
         if self.state == SessionState.BEFORE:
             return self._handle_before_state(q)
         elif self.state == SessionState.DURING:
@@ -39,9 +39,9 @@ class ConversationManager:
         return f"Je zei: {question}. Daar heb ik nog geen antwoord op."
 
     def _handle_before_state(self, q: str) -> str:
-        if "start" in q or "beginnen" in q:
+        if "kunnen starten" in q or "kunnen beginnen" in q or "ik ben er klaar voor" in q:
             self.state = SessionState.DURING
-            return "Laten we beginnen met de sessie. Ben je er klaar voor?"
+            return "Goed om te horen. Laten we beginnen met de sessie."
         if "hoeveel" in q and "opdrachten" in q:
             return "Je hebt momenteel 3 opdrachten openstaan."
         if "vervolg afspraak" in q or "volgende afspraak" in q:
@@ -63,12 +63,12 @@ class ConversationManager:
         if "moeilijk" in q or "zwaar" in q or "lastig" in q:
             return ("Het is heel normaal dat dit moeilijk of zwaar aanvoelt. "
                     "Je doet het hartstikke goed door toch door te zetten. Neem even de tijd als je dat nodig hebt.")
-        if "klaar" in q or "afgerond" in q or "einde" in q or "stoppen" in q:
+        if "ik ben klaar" in q or "kunnen we afronden" in q or "ik wil stoppen" in q:
             self.state = SessionState.AFTER
             return ("Je hebt het heel goed gedaan! "
-                    "Vertel in 1 zin waar je trots op bent wat je tijdens deze sessie hebt bereikt.")
+                    "Kan je me in 1 zin vertellen waar je trots op bent wat je tijdens deze sessie hebt bereikt.")
         
-        return "We zijn nu bezig met de sessie. Neem je tijd. Als je wilt stoppen, zeg dan 'klaar'."
+        return "We zijn nu bezig met de sessie. Neem je tijd. Als je wilt stoppen, zeg dan 'Ik wil stoppen'."
 
     def _handle_after_state(self, q: str) -> str:
         if "trots" in q or "bereikt" in q or "goed" in q:
