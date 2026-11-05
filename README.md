@@ -27,3 +27,32 @@ pip install -r requirements.txt
 I also recommend installing the [Omni Viewer plugin](https://plugins.jetbrains.com/plugin/28550-omni-viewer).
 This plugin allows you to play audio files produced by the tools in this project right in your IDE.
 Not necessary but it makes life a lot easier.
+
+# Example Phrases
+
+Here are some example phrases you can use to interact with the robot (in Dutch). The conversation is divided into three phases: `Before`, `During`, and `After` the session.
+
+### General Commands (Always work)
+
+- "Hallo" or "Hoi" - Greets the robot.
+- "Hoe laat is het?" - Asks for the current time.
+- "Wie ben je?" or "Stel jezelf voor" - Asks the robot to introduce itself.
+- "Bedankt" - Thanks the robot.
+
+### Before the Session
+
+- "Hoeveel opdrachten heb ik?" - Checks open assignments.
+- "Wanneer is mijn volgende afspraak?" - Checks the next appointment.
+- "Ik ben er klaar voor" or "Kunnen we afronden?" - Starts the therapy session (moves to the `During` state).
+
+### During the Session
+
+- "Ik wil even pauze" - Requests a 5-minute break.
+- "Ik vind het moeilijk" or "Het is zwaar" - The robot will provide encouragement.
+- "Ik ben klaar" or "We kunnen stoppen" - Ends the active session (moves to the *After* state).
+
+### After the Session
+
+- "Ik ben trots op..." - Shares what you achieved during the session.
+- "Wat is mijn voortgang?" - Asks for a progress update.
+- "Ja" or "Sessie afsluiten" - Closes the session completely
