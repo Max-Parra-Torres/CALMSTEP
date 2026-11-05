@@ -79,7 +79,10 @@ class ConversationManager:
                     "Blijf zo doorgaan! ")
         if "ja" in q or "afsluiten" in q:
             self.state = SessionState.BEFORE
-            return "Sessie afgesloten. Tot de volgende keer!"
+            return ("Oke. De sessie is nu gestopt. "
+                    "Je hebt het heel goed gedaan! "
+                    "Nu is het tijd om je hoofd even leeg te maken. "
+                    "Zet je favoriete podcast op en maak een lekkere wandeling. ")
         if "nee" in q:
             return "Oké, we sluiten nog niet af. Wat wil je nog bespreken?"
         
