@@ -7,11 +7,15 @@ We are currently following our minor in social robotics at the University of app
 Our team consists of 3 members:
 Max, Nida and Sophia.
 
+---
+
 # Our Mission
 
 In this project we aim to develop a social robot that (for now) helps dutch police officers with doing exposure therapy homework. (later this can be expanded to a more broad range of clients and use cases).
 The robot will be able to guide the user through a series of exercises and provide feedback on their performance. 
 The robot will also be able to track the user's progress over time and provide personalized recommendations for future exercises.
+
+---
 
 # General information
 
@@ -27,6 +31,8 @@ pip install -r requirements.txt
 I also recommend installing the [Omni Viewer plugin](https://plugins.jetbrains.com/plugin/28550-omni-viewer).
 This plugin allows you to play audio files produced by the tools in this project right in your IDE.
 Not necessary but it makes life a lot easier.
+
+---
 
 # Example Phrases
 
