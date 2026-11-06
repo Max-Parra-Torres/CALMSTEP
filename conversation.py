@@ -2,10 +2,12 @@ from enum import Enum
 import datetime
 
 class SessionState(Enum):
+    FIRST = "first"
     BEFORE = "before"
     DURING = "during"
     AFTER = "after"
 
+# TODO: The first time the robot is turned on it needs to "get to know" the patient. Look at the requirements to know what exactly needs to be added!
 # TODO: Implement user scoring at beginning and end of session to see how it went
 class ConversationManager:
     def __init__(self):
