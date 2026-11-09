@@ -9,6 +9,7 @@ class SessionState(Enum):
 
 # TODO: The first time the robot is turned on it needs to "get to know" the patient. Look at the requirements to know what exactly needs to be added!
 # TODO: Implement user scoring at beginning and end of session to see how it went
+# TODO: Add siren sound that plays when the session is started and the patient confirmed that they are ready
 class ConversationManager:
     def __init__(self):
         self.state = SessionState.BEFORE # Always start in BEFORE state
