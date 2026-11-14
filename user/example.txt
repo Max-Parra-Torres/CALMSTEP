@@ -1,0 +1,7 @@
+sessionID;
+name;
+age;
+phobia;
+how-to-calm-down-after-session;
+what-are-you-proud-of;
+timing-of-session;
