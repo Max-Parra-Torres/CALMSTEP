@@ -16,6 +16,12 @@ SAMPLE_RATE = 16000            # whisper wants 16kHz mono
 # You need to wait too long for a simple hello so it does not feel quite antropomorphic enough.
 RECORD_SECONDS = 5
 
+# Custom variables
+name = "Max"
+openExerciseAmount = 3
+nextAppointmentDate = "24 november"
+nextAppointmentTime = "12:00"
+
 # --- Load models once at startup ---
 print("Loading Whisper model...")
 whisper_model = WhisperModel(WHISPER_MODEL_SIZE, device="cpu", compute_type="int8")
@@ -45,7 +51,7 @@ def generate_response(question: str) -> str:
     if not q:
         return "Ik heb je niet goed verstaan."
     if "hallo" in q or "hoi" in q:
-        return "Hallo! Hoe kan ik je helpen?"
+        return f"Hallo {name}! Hoe kan ik je helpen?"
     if "hoe laat" in q:
         import datetime
         now = datetime.datetime.now().strftime("%H:%M")
@@ -54,12 +60,12 @@ def generate_response(question: str) -> str:
         return ("Ik ben de toekomstige therapie robot die nederlandse politieagenten moet helpen met het maken van blootstellingstherapie huiswerk. "
                 "Ik ben er klaar voor om de wereld een betere plek te maken samen met team calmstep! ")
     if "dank" in q or "bedankt" in q:
-        return "Graag gedaan!"
+        return f"Graag gedaan {name}!"
     if "hoeveel" and "opdrachten" in q:
-        return "Je hebt momenteel 3 opdrachten openstaan."
+        return f"Je hebt momenteel {openExerciseAmount} opdrachten openstaan."
     if "pauze" in q:
         if "kan" in q or "kunnen" in q:
-            confirmation_text = "Ja, dat kunnen we doen! "
+            confirmation_text = "Ja, dat kunnen we doen! Over 5 minuten gaan we weer door. "
         elif "mag" in q or "mogen" in q:
             confirmation_text = "Ja, dat mag zeker! "
         else:
@@ -68,7 +74,7 @@ def generate_response(question: str) -> str:
                 "Neem gerust een pauze en vergeet niet je ademhalingsoefeningen te doen. "
                 "Over 5 minuten gaan we weer door. ")
     if "vervolg afspraak" in q or "volgende afspraak" in q:
-        return "Je volgende afspraak is op 15 juni om 14:00 uur."
+        return f"Je volgende afspraak is op {nextAppointmentDate} om {nextAppointmentTime}."
     if "voortgang" in q:
         return ("Je voortgang is goed! Je hebt 80% van je opdrachten voltooid. "
                 "Denk eraan om je huiswerk regelmatig te maken en je voortgang bij te houden. "

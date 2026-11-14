@@ -27,3 +27,22 @@ pip install -r requirements.txt
 I also recommend installing the [Omni Viewer plugin](https://plugins.jetbrains.com/plugin/28550-omni-viewer).
 This plugin allows you to play audio files produced by the tools in this project right in your IDE.
 Not necessary but it makes life a lot easier.
+
+# Example phrases
+
+> `Hallo!`
+> 
+> `Stel jezelf voor.`
+> 
+> `Hoe laat is het?`
+> 
+> `Hoeveel opdrachten moet ik nog maken?`
+> 
+> `Wanneer is mijn volgende afspraak?`
+> 
+> `Hoeveel voortgang maak ik?`
+> 
+> 
+> Or for example during a session:
+> 
+> `Kunnen we een pauze nemen?`
