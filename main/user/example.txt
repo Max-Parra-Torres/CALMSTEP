@@ -4,4 +4,5 @@ age;
 phobia;
 how-to-calm-down-after-session;
 what-are-you-proud-of;
+op een schaal van 1 tot 5: hoe ging de sessie?
 timing-of-session;

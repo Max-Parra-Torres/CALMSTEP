@@ -8,7 +8,7 @@ from piper import PiperVoice
 class AudioHandler:
     def __init__(self):
         self.SCRIPT_DIR = Path(__file__).resolve().parent
-        self.PIPER_MODEL_PATH = "depricated/piper-tts/piper-voices/nl_NL-pim-medium.onnx"
+        self.PIPER_MODEL_PATH = "../depricated/piper-tts/piper-voices/nl_NL-pim-medium.onnx"
         self.WHISPER_MODEL_SIZE = "medium"
         self.SAMPLE_RATE = 16000
 

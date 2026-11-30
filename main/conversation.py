@@ -12,7 +12,7 @@ class SessionState(Enum):
 
 class ConversationManager:
     def __init__(self):
-        self.state = SessionState.ONBOARDING
+        self.state = SessionState.BEFORE
         self.user_data = {}
         self.onboarding_step = 0
         self.start_time = time.time()
@@ -34,7 +34,20 @@ class ConversationManager:
 
         q = question.lower()
 
-        # Route based on state
+        # Answers that can always trigger
+        if "hallo" in q or "hoi" in q:
+            return "Hallo! Hoe kan ik je helpen?"
+        if "hoe laat" in q:
+            now = datetime.datetime.now().strftime("%H:%M")
+            return f"Het is nu {now}."
+        if "wie ben je" in q or "stel jezelf" in q or "je bent" in q:
+            return (
+                "Ik ben de toekomstige therapie robot die nederlandse politieagenten moet helpen met het maken van blootstellingstherapie huiswerk. "
+                "Ik ben er klaar voor om de wereld een betere plek te maken samen met team calmstep! ")
+        if "dank" in q or "bedankt" in q:
+            return "Graag gedaan!"
+
+        # Route based on state if not
         if self.state == SessionState.ONBOARDING:
             return self._handle_onboarding_state(question)
         elif self.state == SessionState.BEFORE:
@@ -43,8 +56,6 @@ class ConversationManager:
             return self._handle_during_state(q)
         elif self.state == SessionState.AFTER:
             return self._handle_after_state(q)
-
-        return "Ik begrijp het niet helemaal. Kun je dat herhalen?"
 
     def _get_session_duration(self) -> str:
         duration_seconds = time.time() - self.start_time
