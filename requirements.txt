@@ -5,3 +5,4 @@ piper
 faster-whisper
 numpy
 sounddevice
+pyserial
