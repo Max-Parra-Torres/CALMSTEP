@@ -10,6 +10,9 @@ class SessionState(Enum):
     DURING = "during"
     AFTER = "after"
 
+# TODO: The first time the robot is turned on it needs to "get to know" the patient. Look at the requirements to know what exactly needs to be added!
+# TODO: Implement user scoring at beginning and end of session to see how it went
+# TODO: Add siren sound that plays when the session is started and the patient confirmed that they are ready
 class ConversationManager:
     def __init__(self):
         self.state = SessionState.BEFORE
@@ -114,6 +117,7 @@ class ConversationManager:
                     "Je doet het hartstikke goed door toch door te zetten. Neem even de tijd als je dat nodig hebt.")
         if "ik ben klaar" in q or "kunnen we afronden" in q or "ik wil stoppen" in q:
             self.state = SessionState.AFTER
+            # TODO: Implement a way to respond to the sentence of the patient
             return ("Je hebt het heel goed gedaan! "
                     "Kan je me in 1 zin vertellen waar je trots op bent wat je tijdens deze sessie hebt bereikt.")
         
