@@ -1,17 +1,21 @@
 import os
 import csv
 import time
+import re
 from enum import Enum
 import datetime
+
 
 class SessionState(Enum):
     ONBOARDING = "onboarding"
     BEFORE = "before"
+    BEFORE_SCORING = "before_scoring"
     DURING = "during"
+    AFTER_SCORING = "after_scoring"
     AFTER = "after"
 
+
 # TODO: The first time the robot is turned on it needs to "get to know" the patient. Look at the requirements to know what exactly needs to be added!
-# TODO: Implement user scoring at beginning and end of session to see how it went
 # TODO: Add siren sound that plays when the session is started and the patient confirmed that they are ready
 class ConversationManager:
     def __init__(self):
@@ -19,6 +23,8 @@ class ConversationManager:
         self.user_data = {}
         self.onboarding_step = 0
         self.start_time = time.time()
+        self.before_score = None
+        self.after_score = None
         self.onboarding_questions = [
             ("Wat is je naam?", "name"),
             ("Wat is je leeftijd?", "age"),
@@ -50,13 +56,17 @@ class ConversationManager:
         if "dank" in q or "bedankt" in q:
             return "Graag gedaan!"
 
-        # Route based on state if not
+        # Route based on state
         if self.state == SessionState.ONBOARDING:
-            return self._handle_onboarding_state(question)
+            return self._handle_onboarding_state(q)
         elif self.state == SessionState.BEFORE:
             return self._handle_before_state(q)
+        elif self.state == SessionState.BEFORE_SCORING:
+            return self._handle_before_scoring_state(q)
         elif self.state == SessionState.DURING:
             return self._handle_during_state(q)
+        elif self.state == SessionState.AFTER_SCORING:
+            return self._handle_after_scoring_state(q)
         elif self.state == SessionState.AFTER:
             return self._handle_after_state(q)
 
@@ -92,14 +102,24 @@ class ConversationManager:
 
     def _handle_before_state(self, q: str) -> str:
         if "start" in q or "kunnen starten" in q or "kunnen beginnen" in q or "ik ben er klaar voor" in q:
-            self.state = SessionState.DURING
-            return "Goed om te horen. Laten we beginnen met de sessie."
+            self.state = SessionState.BEFORE_SCORING
+            return "Voordat we beginnen: op een schaal van 1 tot 10, hoe hoog is je spanningsniveau op dit moment?"
         if "hoeveel" in q and "opdrachten" in q:
             return "Je hebt momenteel 3 opdrachten openstaan."
         if "vervolg afspraak" in q or "volgende afspraak" in q:
             return "Je volgende afspraak is op 15 december om 14:00 uur."
-        
+
         return "We zijn nog niet begonnen met de sessie. Zeg 'start' om te beginnen."
+
+    def _handle_before_scoring_state(self, q: str) -> str:
+        match = re.search(r'[1-5]', q) # Check if the q contains a valid number 1-5
+        if match:
+            self.before_score = int(match.group())
+            self.state = SessionState.DURING
+            self.start_time = time.time()  # Reset timer for the actual session
+            return f"Genoteerd, een {self.before_score}. Laten we beginnen met de sessie. Succes!"
+
+        return "Ik kon geen getal vinden. Kun je een cijfer van 1 tot 10 geven voor je spanningsniveau?"
 
     def _handle_during_state(self, q: str) -> str:
         if "pauze" in q:
@@ -122,6 +142,13 @@ class ConversationManager:
                     "Kan je me in 1 zin vertellen waar je trots op bent wat je tijdens deze sessie hebt bereikt.")
         
         return "We zijn nu bezig met de sessie. Neem je tijd. Als je wilt stoppen, zeg dan 'Ik wil stoppen'."
+
+    def _handle_after_scoring_state(self, q: str) -> str:
+        match = re.search(r'[1-5]', q) # Check if the q contains a valid number 1-5
+        if match:
+            self.after_score = int(match.group())
+            self.state = SessionState.AFTER
+            return f"Genoteerd, een {self.after_score}. "
 
     def _handle_after_state(self, q: str) -> str:
         if "trots" in q or "bereikt" in q or "goed" in q:
