@@ -3,7 +3,7 @@ import os
 import shutil
 import sys
 import csv
-from time import sleep
+import json
 
 # Add the project root to the path so we can import the main module
 sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '../../..')))
@@ -24,13 +24,11 @@ class TestOnboardingState(unittest.TestCase):
         self.manager.user_folder = self.test_user_folder
         if not os.path.exists(self.test_user_folder):
             os.makedirs(self.test_user_folder)
-        print("Setup complete\n")
 
     def tearDown(self):
         """Runs after every test. Cleans up the temporary user folder."""
         if os.path.exists(self.test_user_folder):
             shutil.rmtree(self.test_user_folder)
-        print("Cleanup complete\n")
 
     def test_initial_onboarding_question(self):
         """Test that the first interaction in ONBOARDING state returns the first question."""
@@ -104,7 +102,7 @@ class TestOnboardingState(unittest.TestCase):
             self.assertEqual(rows[0]["what-are-you-proud-of"], "Mijn hond")
             self.assertIn("timing-of-session", rows[0])
         print(f"Test CSV has the following contents:\n"
-              f"{rows}")
+              f"{json.dumps(rows, indent=4)}")
 
     def test_onboarding_already_finished(self):
         """Test behavior when onboarding is already finished but method is called."""
