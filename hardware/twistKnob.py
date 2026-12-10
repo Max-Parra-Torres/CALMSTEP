@@ -1,6 +1,12 @@
 import re # Find text patterns
 import serial # Connects python code to arduino
 
+# 'start' als start gedrukt is
+# 'off' als off gedrukt is
+# 'pause" op pauze
+# 'mic_on' for mic button
+
+
 # When you press a button the absolute position will be 0
 # SW=5, DT=4, CLK=3
 PORT = "COM6"       # The COM-port UNO
