@@ -4,9 +4,42 @@ import numpy as np
 import sounddevice as sd
 
 
+# ---- Settings you can tune -------------------------------------------------
+PASS_DURATION = 8.0    # seconds for one pass (left->right or right->left)
+PAUSE_DURATION = 2.0   # seconds of silence between passes
+NUM_CYCLES = 3         # one cycle = there and back (2 * (pass + pause) = 20s)
+MIN_DISTANCE_GAIN = 0.15  # how quiet the siren is when far away (0..1)
+# ----------------------------------------------------------------------------
+
+
+def _build_pass(num_samples, left_to_right=True):
+    """
+    Returns (pan_position, gain) arrays for a single drive-by.
+    pan_position: 0 = fully left, 1 = fully right
+    gain: distance volume (quiet far away, loud when passing the middle)
+    """
+    x = np.linspace(0, 1, num_samples)
+
+    # Smoothstep: slow at the edges, fastest at the middle (like a real pass-by)
+    pan = x * x * (3 - 2 * x)
+    if not left_to_right:
+        pan = 1 - pan
+
+    # Loudest in the middle, quiet at the edges
+    distance = MIN_DISTANCE_GAIN + (1 - MIN_DISTANCE_GAIN) * np.exp(
+        -((x - 0.5) ** 2) / (2 * 0.2**2)
+    )
+
+    # Short fade-in/out so the siren never starts or stops abruptly
+    edge_fade = np.clip(x / 0.1, 0, 1) * np.clip((1 - x) / 0.1, 0, 1)
+
+    return pan, distance * edge_fade
+
+
 def play_siren_driving_by(file_path="main/politie_sirene.wav"):
     """
-    Plays an audio file and pans it from left to right to simulate driving by.
+    Loops a siren and makes it drive by from left to right, pause,
+    then right to left, pause, and repeat.
     """
     if not os.path.exists(file_path):
         print(f"Audio file not found: {file_path}")
@@ -15,11 +48,13 @@ def play_siren_driving_by(file_path="main/politie_sirene.wav"):
     # 1. Open the audio file using PyAV
     container = av.open(file_path)
     audio_stream = container.streams.audio[0]
+    sample_rate = audio_stream.rate
 
     frames = []
     for frame in container.decode(audio_stream):
         # to_ndarray returns (channels, samples), we transpose to (samples, channels)
         frames.append(frame.to_ndarray().T)
+    container.close()
 
     # 2. Combine all frames into a single numpy array
     audio_data = np.vstack(frames).astype(np.float32)
@@ -29,27 +64,56 @@ def play_siren_driving_by(file_path="main/politie_sirene.wav"):
     if max_val > 0:
         audio_data = audio_data / max_val
 
-    # 3. If the audio is mono, convert it to stereo by duplicating the channel
-    if audio_data.shape[1] == 1:
-        audio_data = np.repeat(audio_data, 2, axis=1)
+    # 3. Downmix to mono; we create the stereo image ourselves via panning
+    mono = audio_data.mean(axis=1)
 
-    num_samples = audio_data.shape[0]
+    # 4. Build the timeline: pass L->R, pause, pass R->L, pause (x NUM_CYCLES)
+    pass_samples = int(PASS_DURATION * sample_rate)
+    pause_samples = int(PAUSE_DURATION * sample_rate)
 
-    # 4. Create a panning effect from Left (0) to Right (1)
-    pan_progress = np.linspace(0, 1, num_samples)
+    pan_parts, gain_parts = [], []
+    for _ in range(NUM_CYCLES):
+        # Left -> Right
+        pan, gain = _build_pass(pass_samples, left_to_right=True)
+        pan_parts.append(pan)
+        gain_parts.append(gain)
 
-    # Apply constant-power panning for a natural sound transition
-    # Left channel fades out: cos(0) -> cos(pi/2)
-    # Right channel fades in: sin(0) -> sin(pi/2)
-    left_gain = np.cos(pan_progress * (np.pi / 2))
-    right_gain = np.sin(pan_progress * (np.pi / 2))
+        # Pause (silent, parked on the right)
+        pan_parts.append(np.full(pause_samples, 1.0))
+        gain_parts.append(np.zeros(pause_samples))
 
-    # Apply the gains to the respective channels
-    audio_data[:, 0] *= left_gain
-    audio_data[:, 1] *= right_gain
+        # Right -> Left
+        pan, gain = _build_pass(pass_samples, left_to_right=False)
+        pan_parts.append(pan)
+        gain_parts.append(gain)
 
-    # 5. Play the audio using sounddevice
-    sd.play(audio_data, samplerate=audio_stream.rate)
+        # Pause (silent, parked on the left)
+        pan_parts.append(np.full(pause_samples, 0.0))
+        gain_parts.append(np.zeros(pause_samples))
 
-    # Optional: Uncomment the line below if you want the program to wait until the sound finishes playing
-    sd.wait()
+    pan_position = np.concatenate(pan_parts)
+    distance_gain = np.concatenate(gain_parts)
+    total_samples = len(pan_position)
+
+    # 5. Loop the siren so it covers the whole timeline
+    repeats = int(np.ceil(total_samples / len(mono)))
+    siren = np.tile(mono, repeats)[:total_samples]
+
+    # 6. Constant-power panning + distance volume
+    left_gain = np.cos(pan_position * (np.pi / 2))
+    right_gain = np.sin(pan_position * (np.pi / 2))
+
+    output = np.empty((total_samples, 2), dtype=np.float32)
+    output[:, 0] = siren * left_gain * distance_gain
+    output[:, 1] = siren * right_gain * distance_gain
+
+    # 7. Play the audio using sounddevice
+    sd.play(output, samplerate=sample_rate)
+    try:
+        sd.wait()
+    except KeyboardInterrupt:
+        sd.stop()
+
+
+if __name__ == "__main__":
+    play_siren_driving_by()
