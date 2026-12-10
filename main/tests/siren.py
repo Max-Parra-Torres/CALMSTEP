@@ -5,8 +5,8 @@ import sounddevice as sd
 
 
 # ---- Settings you can tune -------------------------------------------------
-PASS_DURATION = 8.0    # seconds for one pass (left->right or right->left)
-PAUSE_DURATION = 2.0   # seconds of silence between passes
+PASS_DURATION = 15.0    # seconds for one pass (left->right or right->left)
+PAUSE_DURATION = 4.0   # seconds of silence between passes
 NUM_CYCLES = 3         # one cycle = there and back (2 * (pass + pause) = 20s)
 MIN_DISTANCE_GAIN = 0.15  # how quiet the siren is when far away (0..1)
 # ----------------------------------------------------------------------------

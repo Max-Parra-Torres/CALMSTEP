@@ -1,7 +1,7 @@
 from audio_handler import AudioHandler
 from conversation import ConversationManager
 
-# TODO: Add small interaction window with face that uses emotion and the output is displayed in a text bubble
+# TODO: Add small interaction window with flashing lights like a siren
 def main():
     print("=== Offline Voice Assistant (Dutch) ===")
     print("Initialiseren van modellen (dit kan even duren)...")
