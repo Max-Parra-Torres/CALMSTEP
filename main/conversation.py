@@ -4,7 +4,7 @@ import time
 import re
 from enum import Enum
 import datetime
-
+from siren import play_siren_driving_by
 
 class SessionState(Enum):
     ONBOARDING = "onboarding"
@@ -19,7 +19,7 @@ class SessionState(Enum):
 # TODO: Add siren sound that plays when the session is started and the patient confirmed that they are ready
 class ConversationManager:
     def __init__(self):
-        self.state = SessionState.BEFORE
+        self.state = SessionState.DURING
         self.user_data = {}
         self.onboarding_step = 0
         self.start_time = time.time()
@@ -122,6 +122,9 @@ class ConversationManager:
         return "Ik kon geen getal vinden. Kun je een cijfer van 1 tot 10 geven voor je spanningsniveau?"
 
     def _handle_during_state(self, q: str) -> str:
+        # Play siren sound and flash lights
+        play_siren_driving_by()
+
         if "pauze" in q:
             if "kan" in q or "kunnen" in q:
                 confirmation_text = "Ja, dat kunnen we doen! "
