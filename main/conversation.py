@@ -19,7 +19,7 @@ class SessionState(Enum):
 # TODO: Add siren sound that plays when the session is started and the patient confirmed that they are ready
 class ConversationManager:
     def __init__(self):
-        self.state = SessionState.DURING
+        self.state = SessionState.BEFORE
         self.user_data = {}
         self.onboarding_step = 0
         self.start_time = time.time()

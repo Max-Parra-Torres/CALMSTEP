@@ -4,7 +4,7 @@ import numpy as np
 import sounddevice as sd
 
 
-def play_siren_driving_by(file_path="main/recordings/politie_sirene.mp3"):
+def play_siren_driving_by(file_path="main/politie_sirene.wav"):
     """
     Plays an audio file and pans it from left to right to simulate driving by.
     """
@@ -52,4 +52,4 @@ def play_siren_driving_by(file_path="main/recordings/politie_sirene.mp3"):
     sd.play(audio_data, samplerate=audio_stream.rate)
 
     # Optional: Uncomment the line below if you want the program to wait until the sound finishes playing
-    # sd.wait()
+    sd.wait()
