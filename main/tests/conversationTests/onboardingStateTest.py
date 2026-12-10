@@ -4,6 +4,7 @@ import shutil
 import sys
 import csv
 import json
+import datetime
 
 # Add the project root to the path so we can import the main module
 sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '../../..')))
@@ -31,12 +32,17 @@ class TestOnboardingState(unittest.TestCase):
             shutil.rmtree(self.test_user_folder)
 
     def test_initial_onboarding_question(self):
+        print("Initial_onboarding_question_test starting...\n"
+              f"Starting time: {datetime.datetime.now()}\n")
         """Test that the first interaction in ONBOARDING state returns the first question."""
         self.manager.onboarding_step = 0
         response = self.manager.generate_response("hallo")
         self.assertEqual(response, "Wat is je naam?")
+        print(f"Initial_onboarding_question_test finished at {datetime.datetime.now()}")
 
     def test_onboarding_progression(self):
+        print("Onboarding_progression starting...\n"
+              f"Starting time: {datetime.datetime.now()}\n")
         """Test the progression of onboarding questions and data storage."""
         # Step 0 -> 1 (Answering Name)
         self.manager.onboarding_step = 0
@@ -74,8 +80,10 @@ class TestOnboardingState(unittest.TestCase):
 
         # Check if timing was saved
         self.assertIn("timing-of-session", self.manager.user_data)
+        print(f"Onboarding_progression_test finished at {datetime.datetime.now()}.\n")
 
     def test_onboarding_csv_creation(self):
+        print(f"Onboarding_csv_creation starting...\n")
         """Test that completing onboarding saves the data to a CSV file."""
         # Fast-forward to the last step
         self.manager.onboarding_step = 4
@@ -104,11 +112,16 @@ class TestOnboardingState(unittest.TestCase):
         print(f"Test CSV has the following contents:\n"
               f"{json.dumps(rows, indent=4)}")
 
+        print(f"Onboarding_csv_creation finished at {datetime.datetime.now()}.\n")
+
     def test_onboarding_already_finished(self):
+        print(f"Onboarding_already_finished starting..."
+              f"Starting time: {datetime.datetime.now()}\n")
         """Test behavior when onboarding is already finished but method is called."""
         self.manager.onboarding_step = 5
         response = self.manager._handle_onboarding_state("Extra antwoord")
         self.assertEqual(response, "We zijn al klaar met de kennismaking.")
+        print(f"Onboarding_already_finished_test finished at {datetime.datetime.now()}.\n")
 
 
 if __name__ == '__main__':
