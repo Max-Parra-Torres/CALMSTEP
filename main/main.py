@@ -62,6 +62,7 @@ def main():
                 if response:
                     say(response)
     finally:
+        conversation_manager.shutdown()  # saves the session results if the robot is turned off mid-session
         knob.stop()
 
 
