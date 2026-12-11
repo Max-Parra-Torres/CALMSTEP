@@ -6,6 +6,7 @@ from enum import Enum
 import datetime
 from siren import play_siren_driving_by
 
+
 class SessionState(Enum):
     ONBOARDING = "onboarding"
     BEFORE = "before"
@@ -25,6 +26,7 @@ class ConversationManager:
         self.start_time = time.time()
         self.before_score = None
         self.after_score = None
+        self.paused = False  # True while an exercise is paused (voice or pause button)
         self.onboarding_questions = [
             ("Wat is je naam?", "name"),
             ("Wat is je leeftijd?", "age"),
@@ -35,6 +37,44 @@ class ConversationManager:
         self.user_folder = "user"
         if not os.path.exists(self.user_folder):
             os.makedirs(self.user_folder)
+
+    # ------------------------------------------------------------------
+    # Physical buttons (events come from physical_buttons.py via main.py)
+    # 'mic_on' and 'off' are handled in main.py (record audio / shut down).
+    # ------------------------------------------------------------------
+    def handle_button(self, button: str) -> str | None:
+        """Returns the text the robot should say, or None if the press changes nothing."""
+        if button == "start":
+            # While paused, start continues the exercise
+            if self.paused:
+                return self._resume_session()
+            # Same as the patient saying "start"
+            if self.state == SessionState.BEFORE:
+                return self._handle_before_state("start")
+            return None
+
+        if button == "pause":
+            if self.state != SessionState.DURING:
+                return "Pauzeren kan alleen tijdens een oefening."
+            # The pause button toggles: pause <-> continue
+            if self.paused:
+                return self._resume_session()
+            return self._pause_session()
+
+        return None
+
+    def _pause_session(self, confirmation_text: str = "Oké. ") -> str:
+        self.paused = True
+        return (f"{confirmation_text}"
+                "Neem gerust een pauze en vergeet niet je ademhalingsoefeningen te doen. "
+                "Over 5 minuten gaan we weer door. "
+                "Druk op de start- of pauzeknop, of zeg 'verder' als je eerder klaar bent.")
+
+    def _resume_session(self) -> str:
+        self.paused = False
+        return "Welkom terug! We gaan weer verder met de oefening."
+
+    # ------------------------------------------------------------------
 
     def generate_response(self, question: str) -> str:
         # If it's the very first interaction, return the first onboarding question
@@ -87,7 +127,7 @@ class ConversationManager:
                 self.user_data["timing-of-session"] = self._get_session_duration()
                 self._save_user_data()
                 self.state = SessionState.BEFORE
-                return "Bedankt! Ik heb je gegevens opgeslagen. Zeg 'start' om de sessie te beginnen."
+                return "Bedankt! Ik heb je gegevens opgeslagen. Zeg 'start' of druk op de startknop om de sessie te beginnen."
         return "We zijn al klaar met de kennismaking."
 
     def _save_user_data(self):
@@ -109,21 +149,27 @@ class ConversationManager:
         if "vervolg afspraak" in q or "volgende afspraak" in q:
             return "Je volgende afspraak is op 15 december om 14:00 uur."
 
-        return "We zijn nog niet begonnen met de sessie. Zeg 'start' om te beginnen."
+        return "We zijn nog niet begonnen met de sessie. Zeg 'start' of druk op de startknop om te beginnen."
 
     def _handle_before_scoring_state(self, q: str) -> str:
-        match = re.search(r'[1-5]', q) # Check if the q contains a valid number 1-5
+        match = re.search(r'[1-5]', q)  # Check if the q contains a valid number 1-5
         if match:
             self.before_score = int(match.group())
             self.state = SessionState.DURING
+            self.paused = False
             self.start_time = time.time()  # Reset timer for the actual session
             return f"Genoteerd, een {self.before_score}. Laten we beginnen met de sessie. Succes!"
 
         return "Ik kon geen getal vinden. Kun je een cijfer van 1 tot 10 geven voor je spanningsniveau?"
 
     def _handle_during_state(self, q: str) -> str:
-        # Play siren sound and flash lights
-        play_siren_driving_by()
+        # Play siren sound and flash lights (not while the exercise is paused)
+        if not self.paused:
+            play_siren_driving_by()
+
+        # Continue after a pause by voice (same as the start/pause button)
+        if self.paused and ("verder" in q or "doorgaan" in q or "start" in q):
+            return self._resume_session()
 
         if "pauze" in q:
             if "kan" in q or "kunnen" in q:
@@ -132,22 +178,24 @@ class ConversationManager:
                 confirmation_text = "Ja, dat mag zeker! "
             else:
                 confirmation_text = "Oké. "
-            return (f"{confirmation_text}"
-                    "Neem gerust een pauze en vergeet niet je ademhalingsoefeningen te doen. "
-                    "Over 5 minuten gaan we weer door. ")
+            return self._pause_session(confirmation_text)
         if "moeilijk" in q or "zwaar" in q or "lastig" in q:
             return ("Het is heel normaal dat dit moeilijk of zwaar aanvoelt. "
                     "Je doet het hartstikke goed door toch door te zetten. Neem even de tijd als je dat nodig hebt.")
         if "ik ben klaar" in q or "kunnen we afronden" in q or "ik wil stoppen" in q:
             self.state = SessionState.AFTER
+            self.paused = False
             # TODO: Implement a way to respond to the sentence of the patient
             return ("Je hebt het heel goed gedaan! "
                     "Kan je me in 1 zin vertellen waar je trots op bent wat je tijdens deze sessie hebt bereikt.")
-        
+
+        if self.paused:
+            return "We hebben pauze. Druk op de start- of pauzeknop, of zeg 'verder' om door te gaan."
+
         return "We zijn nu bezig met de sessie. Neem je tijd. Als je wilt stoppen, zeg dan 'Ik wil stoppen'."
 
     def _handle_after_scoring_state(self, q: str) -> str:
-        match = re.search(r'[1-5]', q) # Check if the q contains a valid number 1-5
+        match = re.search(r'[1-5]', q)  # Check if the q contains a valid number 1-5
         if match:
             self.after_score = int(match.group())
             self.state = SessionState.AFTER
@@ -168,5 +216,5 @@ class ConversationManager:
                     "Zet je favoriete podcast op en maak een lekkere wandeling. ")
         if "nee" in q:
             return "Oké, we sluiten nog niet af. Wat wil je nog bespreken?"
-        
+
         return "De sessie is afgerond. Wil je de sessie afsluiten? Zeg ja of nee."
