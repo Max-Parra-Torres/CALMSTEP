@@ -11,6 +11,10 @@ import serial  # Connects python code to arduino
 # 'mic_on' -> mic button pressed (same as pressing Enter to talk)
 BUTTON_EVENTS = {"start", "off", "pause", "mic_on"}
 
+# Repeats of these are ignored until a different button is received.
+# (pause and mic_on are not filtered: pressing them twice in a row is a normal use)
+REPEAT_FILTERED_EVENTS = {"start", "off"}
+
 # When you press the encoder button the absolute position will be 0
 # SW=5, DT=4, CLK=3
 PORT = "COM6"       # The COM-port UNO
@@ -32,6 +36,7 @@ class KnobListener:
         self.arduino = None
         self.direction = None
         self.position = 0
+        self._last_button = None  # last button event that was passed on (used to ignore repeated start/off)
         self._stop = threading.Event()
         self._thread = None
 
@@ -68,7 +73,12 @@ class KnobListener:
 
             # Physical buttons
             if regel.lower() in BUTTON_EVENTS:
-                self.events.put(regel.lower())
+                event = regel.lower()
+                # start/off: if the same signal is already "on", ignore it until a different button comes in
+                if event in REPEAT_FILTERED_EVENTS and event == self._last_button:
+                    continue
+                self._last_button = event
+                self.events.put(event)
                 continue
 
             # Rotary encoder
