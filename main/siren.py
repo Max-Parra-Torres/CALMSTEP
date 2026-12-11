@@ -1,4 +1,5 @@
 import os
+import threading
 from pathlib import Path
 
 import av
@@ -6,6 +7,8 @@ import numpy as np
 import sounddevice as sd
 
 
+# TODO: add functionality for multiple sirens
+# TODO: add functionality to make the siren 'stop in front of' the user
 # ---- Settings you can tune -------------------------------------------------
 PASS_DURATION = 15.0       # seconds for one pass (left->right or right->left)
 PAUSE_DURATION = 5.0      # seconds of silence between passes
@@ -76,16 +79,15 @@ def _build_car_path(fs):
     return np.concatenate(x_parts), np.concatenate(fade_parts)
 
 
-def play_siren_driving_by(file_path=DEFAULT_SIREN):
+def _render_siren(file_path=DEFAULT_SIREN):
     """
-    Plays a looping siren that drives by left->right, pauses, right->left,
-    pauses, and repeats, including the Doppler effect.
+    Builds the complete stereo siren (all cycles, with Doppler, panning and distance).
+    Returns (output, fs) with output of shape (samples, 2), or None if the file is missing.
     """
-    print("Playing siren audio...")
     file_path = Path(file_path)
     if not file_path.exists():
         print(f"Audio file not found: {file_path}")
-        return
+        return None
 
     # 1. Load and downmix to mono (stereo image is created by the panning)
     audio_data, fs = _load_audio(file_path)
@@ -119,6 +121,20 @@ def play_siren_driving_by(file_path=DEFAULT_SIREN):
     output = np.empty((total_samples, 2), dtype=np.float32)
     output[:, 0] = siren * gain * left_gain
     output[:, 1] = siren * gain * right_gain
+    return output, fs
+
+
+def play_siren_driving_by(file_path=DEFAULT_SIREN):
+    """
+    Plays a looping siren that drives by left->right, pauses, right->left,
+    pauses, and repeats, including the Doppler effect.
+    NOTE: this blocks until all cycles are done. The robot uses SirenPlayer instead.
+    """
+    print("Playing siren audio...")
+    rendered = _render_siren(file_path)
+    if rendered is None:
+        return
+    output, fs = rendered
 
     # 6. Play
     sd.play(output, samplerate=fs)
@@ -126,6 +142,93 @@ def play_siren_driving_by(file_path=DEFAULT_SIREN):
         sd.wait()
     except KeyboardInterrupt:
         sd.stop()
+
+
+class SirenPlayer:
+    """Plays the siren in the background, so the robot keeps listening to buttons meanwhile.
+
+    start(on_finished)  plays all cycles; on_finished() is called (from the siren thread)
+                        when they are all done. It is NOT called after stop().
+    pause() / resume()  freeze / continue the siren at the same place
+    stop()              stops the siren for good
+    preload()           builds the (large) siren audio ahead of time, so start() has no delay
+    """
+
+    def __init__(self, file_path=DEFAULT_SIREN):
+        self.file_path = file_path
+        self.playing = False
+        self._audio = None            # cached (output, fs), built once
+        self._render_lock = threading.Lock()
+        self._pos = 0                 # current sample position in the output
+        self._paused = threading.Event()
+        self._stop = threading.Event()
+        self._thread = None
+
+    def preload(self):
+        threading.Thread(target=self._ensure_rendered, daemon=True).start()
+
+    def _ensure_rendered(self):
+        with self._render_lock:
+            if self._audio is None:
+                self._audio = _render_siren(self.file_path)
+            return self._audio
+
+    def start(self, on_finished=None):
+        self.stop()  # never two sirens at once
+        self._stop.clear()
+        self._paused.clear()
+        self._pos = 0
+        self.playing = True
+        self._thread = threading.Thread(target=self._run, args=(on_finished,), daemon=True)
+        self._thread.start()
+
+    def pause(self):
+        self._paused.set()
+
+    def resume(self):
+        self._paused.clear()
+
+    def stop(self):
+        self._stop.set()
+        thread = self._thread
+        if thread and thread.is_alive() and thread is not threading.current_thread():
+            thread.join(timeout=2)
+        self._paused.clear()
+
+    def _run(self, on_finished):
+        completed = False
+        try:
+            rendered = self._ensure_rendered()
+            if rendered is None or self._stop.is_set():
+                return
+            output, fs = rendered
+            finished = threading.Event()
+
+            def callback(outdata, frames, time_info, status):
+                if self._stop.is_set():
+                    raise sd.CallbackAbort
+                if self._paused.is_set():
+                    outdata.fill(0)          # silence, and the position does not move
+                    return
+                chunk = output[self._pos:self._pos + frames]
+                n = len(chunk)
+                outdata[:n] = chunk
+                self._pos += n
+                if n < frames:               # end of the last cycle
+                    outdata[n:] = 0
+                    raise sd.CallbackStop
+
+            with sd.OutputStream(samplerate=fs, channels=2, dtype="float32",
+                                 callback=callback, finished_callback=finished.set):
+                finished.wait()
+            completed = not self._stop.is_set()
+        except Exception as e:
+            print(f"Siren kon niet worden afgespeeld: {e}")
+        finally:
+            self.playing = False
+
+        if completed and on_finished:
+            on_finished()
 
 
 if __name__ == "__main__":

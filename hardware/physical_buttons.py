@@ -17,7 +17,7 @@ REPEAT_FILTERED_EVENTS = {"start", "off"}
 
 # When you press the encoder button the absolute position will be 0
 # SW=5, DT=4, CLK=3
-PORT = "COM6"       # The COM-port UNO
+PORT = "/dev/ttyUSB0"       # The COM-port UNO
 BAUDRATE = 9600     # Communication speed is equal to the arduino code
 
 

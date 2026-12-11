@@ -4,7 +4,8 @@ import time
 import re
 from enum import Enum
 import datetime
-from siren import play_siren_driving_by
+from typing import Callable
+from siren import SirenPlayer
 
 class SessionState(Enum):
     ONBOARDING = "onboarding"
@@ -25,9 +26,15 @@ SCORE_WORDS = {
 SCORE_PROMPT_RETRY = "Ik kon geen getal vinden. Kun je een cijfer van 1 tot 10 geven voor je spanningsniveau?"
 
 
-# TODO: Add siren sound that plays when the session is started and the patient confirmed that they are ready
 class ConversationManager:
-    def __init__(self):
+    def __init__(self, on_siren_finished: Callable[[], None] | None = None):
+        # on_siren_finished is called (from the siren thread) when all siren cycles are done.
+        # main.py uses it to put a "siren_done" event on its queue.
+        self.on_siren_finished = on_siren_finished
+        self.siren = SirenPlayer()
+        self.siren.preload()              # build the siren audio now, so the exercise starts without delay
+        self._siren_pending = False       # True when the siren should start as soon as the robot stops speaking
+
         self.user_folder = "user"
         if not os.path.exists(self.user_folder):
             os.makedirs(self.user_folder)
@@ -82,11 +89,54 @@ class ConversationManager:
         return None
 
     def shutdown(self):
-        """Call when the robot is turned off, so a session that was cut short is still saved."""
+        """Call when the robot is turned off: stops the siren and saves a session that was cut short."""
+        self.siren.stop()
         self._save_session_results()
+
+    def get_introduction(self) -> str:
+        """What the robot says when the program starts: it introduces itself.
+        A new patient is then immediately asked the first onboarding question."""
+        intro = ("Hallo! Ik ben de robot hond van team calmstep. "
+                 "Ik help je met je huiswerk voor de blootstellingstherapie. "
+                 "Woef! ")
+
+        if self.state == SessionState.ONBOARDING:
+            self.onboarding_started = True
+            self.onboarding_started_at = time.time()
+            return (intro +
+                    "Omdat we elkaar nog niet kennen, stel ik je eerst een paar vragen. " +
+                    self.onboarding_questions[0][0])
+
+        return intro + "Fijn dat je er weer bent! Zeg 'start' of druk op de startknop om de sessie te beginnen."
+
+    def on_response_spoken(self):
+        """Call after the robot has finished speaking. Starts the siren if the exercise was just started
+        (so the siren never plays over the robot's voice)."""
+        if self._siren_pending:
+            self._siren_pending = False
+            if self.state == SessionState.DURING:
+                self.siren.start(self.on_siren_finished)
+                if self.paused:               # the patient paused before the siren could start
+                    self.siren.pause()
+
+    def handle_siren_finished(self) -> str | None:
+        """Call when the siren has played all its cycles. Ends the exercise and asks for the second score.
+        Returns None if the exercise was already ended (for example the patient said 'ik wil stoppen')."""
+        if self.state != SessionState.DURING:
+            return None
+        return self._end_exercise()
+
+    def _end_exercise(self) -> str:
+        self.siren.stop()
+        self.state = SessionState.AFTER_SCORING
+        self.paused = False
+        self.session_duration = self._get_session_duration()  # exercise time only
+        return ("Je hebt het heel goed gedaan! "
+                "Voordat we afsluiten: op een schaal van 1 tot 10, hoe hoog is je spanningsniveau nu?")
 
     def _pause_session(self, confirmation_text: str = "Oké. ") -> str:
         self.paused = True
+        self.siren.pause()
         return (f"{confirmation_text}"
                 "Neem gerust een pauze en vergeet niet je ademhalingsoefeningen te doen. "
                 "Over 5 minuten gaan we weer door. "
@@ -94,6 +144,7 @@ class ConversationManager:
 
     def _resume_session(self) -> str:
         self.paused = False
+        self.siren.resume()
         return "Welkom terug! We gaan weer verder met de oefening."
 
     # ------------------------------------------------------------------
@@ -259,12 +310,12 @@ class ConversationManager:
         self.session_active = True
         self.session_started_at = datetime.datetime.now()
         self.start_time = time.time()  # Reset timer for the actual session
+        self._siren_pending = True     # the siren starts after the robot has said "Succes!" (on_response_spoken)
         return f"Genoteerd, een {score}. Laten we beginnen met de sessie. Succes!"
 
     def _handle_during_state(self, q: str) -> str:
-        # Play siren sound and flash lights (not while the exercise is paused)
-        if not self.paused:
-            play_siren_driving_by()
+        # The siren is started by on_response_spoken() and ends the exercise by itself
+        # (handle_siren_finished), so nothing has to be played here.
 
         # Continue after a pause by voice (same as the start/pause button)
         if self.paused and ("verder" in q or "doorgaan" in q or "start" in q):
@@ -272,11 +323,7 @@ class ConversationManager:
 
         # Stopping comes first, so "ik wil stoppen, het is zwaar" really stops
         if "ik ben klaar" in q or "kunnen we afronden" in q or "ik wil stoppen" in q:
-            self.state = SessionState.AFTER_SCORING
-            self.paused = False
-            self.session_duration = self._get_session_duration()  # exercise time only
-            return ("Je hebt het heel goed gedaan! "
-                    "Voordat we afsluiten: op een schaal van 1 tot 10, hoe hoog is je spanningsniveau nu?")
+            return self._end_exercise()
         if "pauze" in q:
             if "kan" in q or "kunnen" in q:
                 confirmation_text = "Ja, dat kunnen we doen! "
