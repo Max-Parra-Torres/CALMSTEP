@@ -81,6 +81,7 @@ def play_siren_driving_by(file_path=DEFAULT_SIREN):
     Plays a looping siren that drives by left->right, pauses, right->left,
     pauses, and repeats, including the Doppler effect.
     """
+    print("Playing siren audio...")
     file_path = Path(file_path)
     if not file_path.exists():
         print(f"Audio file not found: {file_path}")
